@@ -151,7 +151,12 @@ def _seed_user_defaults(engine):
     SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False)
     db = SessionLocal()
     try:
-        from .models import AppSetting
+        from .models import AppSetting, Project
+        if db.get(AppSetting, "initial_project_created") is None:
+            if not db.query(Project).filter_by(name="My project").first():
+                db.add(Project(name="My project"))
+            db.add(AppSetting(key="initial_project_created", value="1"))
+            db.commit()
         existing = db.query(AppSetting).filter(AppSetting.key == "zone_warn_days").first()
         if not existing:
             db.add(AppSetting(key="zone_warn_days", value="3"))

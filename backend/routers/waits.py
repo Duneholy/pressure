@@ -230,68 +230,20 @@ def generate_message_for_wait(wait_id: UUID, db: Session = Depends()):
 
     elapsed_sec = int((_utc_now() - wait.wait_started_at).total_seconds())
     approx_days = int((elapsed_sec + 12 * 3600) // (24 * 3600))
-    if approx_days >= 1:
-        wait_phrase = "уже " + format_days_ru(approx_days)
-    else:
-        hours = max(1, elapsed_sec // 3600 or 1)
-        wait_phrase = "уже " + format_hours_ru(hours)
-
-    first_name = wait.employee.first_name
-    title = wait.task.title
-    description = (wait.task.description or "").strip()
-    comment = (wait.comment or "").strip()
-    contact_attempts = wait.contact_attempts or 0
-    gender = detect_gender(first_name)
-
-    task_context = title
-    if description:
-        task_context += f" — {description}"
-
-    tone_levels = {
-        0: "нейтральный, вежливое напоминание",
-        1: "настойчивый: первая попытка связи была без ответа, дай это понять",
-        2: "требовательный: уже две попытки без ответа, тон серьёзный, без приветствий",
-        3: "жёсткий и прямой: три попытки игнорировались, требуй немедленного ответа",
-    }
-    tone = tone_levels[contact_attempts]
-    gender_hint = "женский" if gender == "female" else "мужской"
-
-    comment_instruction = (
-        f"Комментарий к ожиданию: «{comment}»\n"
-        "Как использовать комментарий:\n"
-        f"- Перефразируй его от второго лица на «ты», с правильным родом ({gender_hint})\n"
-        f"- Если в нём встречается имя «{first_name}» в любой форме, выкинь его и используй «ты»\n"
-        "- Глаголы прошедшего времени согласуй по роду\n"
-    ) if comment else "Комментарий: нет\n"
-
-    prompt = (
-        f"Сформулируй сообщение коллеге по работе на русском языке.\n"
-        f"Тон: {tone}.\n"
-        f"Грамматический род адресата: {gender_hint}.\n\n"
-        "Жёсткие правила:\n"
-        f"1. Имя «{first_name}» используй РОВНО ОДИН раз — в самом начале.\n"
-        "2. Суть задачи опиши СВОИМИ словами.\n"
-        f"3. Фразу длительности «{wait_phrase}» вставь дословно.\n"
-        "4. Длина: 1–2 предложения.\n\n"
-        f"Имя сотрудника: {first_name}\n"
-        f"Задача: {task_context}\n"
-        f"Время ожидания: {wait_phrase}\n"
-        f"Попыток связи без ответа: {contact_attempts}\n"
-        f"{comment_instruction}"
-    )
-    fallback_message = build_fallback_message(
-        first_name=first_name,
-        title=title,
-        wait_phrase=wait_phrase,
-        comment=comment,
-        contact_attempts=contact_attempts,
-        gender=gender,
-    )
+    count = approx_days or max(1, elapsed_sec // 3600)
+    unit = "day" if approx_days else "hour"
+    duration = f"{count} {unit}{'s' if count != 1 else ''}"
+    attempts = wait.contact_attempts or 0
+    request = ("Could you share the next step?", "Please send a status update today.",
+               "Please confirm the completion time today.", "Please respond immediately.")[min(attempts, 3)]
+    fallback_message = f"{wait.employee.first_name}, I have been waiting {duration} for an update on {wait.task.title}. {request}"
+    prompt = (f"Write an English reminder to {wait.employee.first_name} about {wait.task.title}. "
+              f"Description: {wait.task.description or ''}. Wait: {duration}. "
+              f"Unanswered attempts: {attempts}. Comment: {wait.comment or ''}. {request}")
     try:
         message = generate_message_with_llm(prompt, api_key, model)
-        print(f"[generate-message] LLM OK (skulls={contact_attempts})", file=sys.stderr)
+        print(f"[generate-message] LLM OK (skulls={attempts})", file=sys.stderr)
     except HTTPException as ex:
-        print(f"[generate-message] LLM FAILED → fallback (skulls={contact_attempts}): {ex.detail}", file=sys.stderr)
+        print(f"[generate-message] LLM FAILED → fallback (skulls={attempts}): {ex.detail}", file=sys.stderr)
         message = fallback_message
-    message = deduplicate_name_in_message(message, first_name)
     return LLMGenerateResponse(message=message)

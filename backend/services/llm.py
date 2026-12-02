@@ -15,9 +15,9 @@ OPENROUTER_ENDPOINT = "https://openrouter.ai/api/v1/chat/completions"
 def generate_message_with_llm(context_prompt: str, api_key: str, model: str) -> str:
     """Call OpenRouter chat completions and return the assistant message."""
     if not api_key:
-        raise HTTPException(status_code=400, detail="API-ключ OpenRouter не настроен. Укажите его в Настройках → LLM.")
+        raise HTTPException(status_code=400, detail="Configure your OpenRouter key and model in Settings.")
     if not model:
-        raise HTTPException(status_code=400, detail="Модель не указана. Укажите её в Настройках → LLM.")
+        raise HTTPException(status_code=400, detail="Configure your OpenRouter key and model in Settings.")
 
     payload = {
         "model": model,
@@ -27,8 +27,7 @@ def generate_message_with_llm(context_prompt: str, api_key: str, model: str) -> 
             {
                 "role": "system",
                 "content": (
-                    "Ты PM ассистент. Верни ТОЛЬКО готовое сообщение сотруднику на русском языке. "
-                    "Одно-два предложения. Без кавычек вокруг всего сообщения, без списков, без пояснений."
+                    "Write only the English reminder in one or two sentences."
                 ),
             },
             {"role": "user", "content": context_prompt},

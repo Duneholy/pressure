@@ -24,16 +24,18 @@ def _get_crit_days(db: Session) -> int:
 
 
 @router.get("/wall-of-shame")
-def wall_of_shame(db: Session = Depends()):
+def wall_of_shame(project_id: UUID | None = None, db: Session = Depends()):
     now = _utc_now()
     crit_days = _get_crit_days(db)
     red_threshold_sec = crit_days * 24 * 3600
-    waits = (
+    query = (
         db.query(TaskWait)
         .options(joinedload(TaskWait.employee))
         .filter(TaskWait.is_active.is_(True))
-        .all()
     )
+    if project_id is not None:
+        query = query.join(TaskWait.task).filter(Task.project_id == project_id)
+    waits = query.all()
     employee_rows: dict[str, dict] = {}
     for w in waits:
         if not w.employee or not w.employee.active:
@@ -62,20 +64,22 @@ def wall_of_shame(db: Session = Depends()):
 
 
 @router.get("/wall-of-shame/{employee_id}/tasks")
-def wall_of_shame_employee_tasks(employee_id: UUID, db: Session = Depends()):
+def wall_of_shame_employee_tasks(employee_id: UUID, project_id: UUID | None = None, db: Session = Depends()):
     employee = db.get(Employee, employee_id)
     if not employee:
         raise HTTPException(status_code=404, detail="Employee not found")
     now = _utc_now()
     crit_days = _get_crit_days(db)
     red_threshold_sec = crit_days * 24 * 3600
-    waits = (
+    query = (
         db.query(TaskWait)
         .options(joinedload(TaskWait.task))
         .filter(TaskWait.employee_id == employee_id, TaskWait.is_active.is_(True))
         .order_by(TaskWait.wait_started_at.asc())
-        .all()
     )
+    if project_id is not None:
+        query = query.join(TaskWait.task).filter(Task.project_id == project_id)
+    waits = query.all()
     rows = []
     for w in waits:
         elapsed = int((now - w.wait_started_at).total_seconds())

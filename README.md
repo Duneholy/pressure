@@ -1,83 +1,33 @@
-<div align="center">
-  <img src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/python/python.png" alt="Python" width="60" />
-  <img src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/javascript/javascript.png" alt="JavaScript" width="60" />
-  <h1>🎯 The Pressure</h1>
-  <p><strong>Менеджер проектов, задач и дедлайнов с интеграцией AI</strong></p>
-  <p><strong>Автор:</strong> Yury Mikhno</p>
-</div>
+# The Pressure
 
-<div align="center">
-  
-[![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![SQLite](https://img.shields.io/badge/SQLite-07405E?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
-[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+A lightweight, minimalist deadline tracker for the moments when a launch depends on someone getting back to you.
 
-</div>
+Open a project and see which approvals are still outstanding, who owes a reply, and how long you have been waiting. The deadline tells you when the work was due. A separate timer tells you how long a particular person has held up the next step.
 
----
+![A launch approval dashboard showing two overdue replies and their elapsed wait times](docs/deadline-overview.png)
 
-<img src="docs/header.png" alt="thepressure" width="800" />
+## From a missed reply to a follow-up
 
-**The Pressure** — это профессиональный инструмент для контроля исполнения задач, управления ожиданиями и трекинга сроков. Приложение идеально подходит для менеджеров и тимлидов, которым нужно контролировать работу других сотрудников, собирать аналитику по задержкам и быстро напоминать коллегам о зависших задачах с помощью встроенной нейросети.
+1. **Record the handoff.** Give the item a deadline, choose the person you are waiting on, and start a wait. Several people can owe separate approvals on the same item.
+2. **Spot the bottleneck.** The *Wall of Shame* lists people whose active waits have crossed your critical threshold. It ranks them by the number of outstanding critical waits, then by their longest delay. Click a name to see exactly what needs chasing.
+3. **Close the loop.** Record contact attempts, copy a reminder, and stop the timer when the reply arrives. Wait history keeps the earlier handoffs visible.
 
-<p align="center">
-  <img src="docs/1.png" alt="Главный экран приложения" width="600" />
-</p>
+![Detail of a critical approval showing the outstanding item and elapsed time](docs/overdue-detail.png)
 
-## ✨ Ключевые возможности
+The Pressure is designed for project and product managers, founders, startup operators, and executives coordinating outsourced contributors or large teams of specialists. It makes repeated slow responses visible and keeps critical decisions from disappearing into chat history.
 
-- 📋 **Управление проектами и задачами**: Создавайте проекты, разбивайте их на задачи и следите за статусами.
-- ⏳ **Трекинг ожиданий (Waits)**: Делегировали задачу? Запустите таймер ожидания ответа от сотрудника.
-- 🚨 **Динамические зоны риска (Зеленая/Желтая/Красная)**: Визуальный контроль просрочек. Если сотрудник долго не отвечает, таймер краснеет.
-- 🤖 **AI-ассистент (LLM)**: Автоматическая генерация вежливых (или настойчивых) напоминаний сотрудникам с учетом контекста и количества просрочек через **OpenRouter**.
-- 🏆 **Стена позора**: Сводная аналитика по всем активным задержкам в команде с сортировкой по самым злостным нарушителям.
-- 👤 **Мультиаккаунтность**: Поддержка нескольких пользователей на одном устройстве. Каждый пользователь работает в своей изолированной SQLite базе данных.
+## Download
 
-<p align="center">
-  <img src="docs/2.png" alt="Планирование спринтов" width="600" />
-</p>
+Get the package for your platform from [GitHub Releases](https://github.com/Duneholy/pressure/releases/latest).
 
-<p align="center"><sub>Отдельная доска для планирования спринта и распределения задач по дням недели.</sub></p>
+- **macOS on Apple Silicon** — Open the DMG, drag **The Pressure** into **Applications**, and launch it. Python is bundled.
+- **Windows** — Install Python 3.10 or later with Python on PATH. Extract the entire ZIP and run **run_windows.bat**. It installs dependencies on first use and opens the local dashboard in your browser.
+- **Linux** — Install Python 3.10 or later with venv and pip support. Extract the tar.gz, run `./run_linux.sh` inside the extracted folder, and open `http://127.0.0.1:8000`. Press Ctrl+C in the terminal to stop.
 
----
+## Local by default
 
-## 🚀 Установка и запуск (Windows)
+One device, one profile, no account setup. Records live in SQLite. On macOS they are stored under `~/Library/Application Support/The Pressure/data/`. With the Windows and Linux launchers they are in the extracted application's `data/` directory. Keep that folder when upgrading.
 
-Для работы приложения на вашем компьютере должен быть установлен **Python 3.10+**.
+The demo records in the screenshots are fictional. Downloads start with a clean profile on a new device. Optional OpenRouter reminders send the relevant handoff context to the configured model when you request a message. Without an API key the app can generate a reminder locally.
 
-1. Склонируйте или скачайте последний [релиз](https://github.com/Duneholy/pressure/releases) репозитория.
-2. Откройте папку с проектом.
-3. **Важно:** Обязательно распакуйте скачанный `.rar` архив в удобную папку перед запуском.
-3. Запустите файл `run_windows.exe` двойным щелчком.
-
-Скрипт полностью **автоматизирован**:
-- Проверит наличие Python.
-- Создаст виртуальное окружение (`.venv`).
-- Установит все необходимые зависимости из `requirements.txt`.
-- Запустит локальный сервер приложения.
-
-После успешного запуска приложение откроется в браузере.
-
----
-
-## ⚙️ Настройка AI (OpenRouter)
-
-Чтобы приложение могло само генерировать тексты напоминаний, потребуется API-ключ от любого LLM-провайдера (через OpenRouter).
-
-1. Зарегистрируйтесь на [OpenRouter](https://openrouter.ai/) и получите API ключ.
-2. В приложении зайдите в **Настройки** (шестеренка в правом верхнем углу).
-3. Введите свой ключ и выберите модель (например, `minimax/minimax-m3`). Можно выбрать бесплатную.
-4. Нажмите **Сохранить**. Эти данные будут сохранены локально и безопасно только в вашей личной базе данных!
-
----
-
-## 🔒 Безопасность и архитектура
-
-- **Local-first**: Все ваши данные (проекты, задачи, сотрудники, настройки) хранятся исключительно локально в папке `data/users/`. Они никуда не отправляются (за исключением текстов задач при генерации сообщений через LLM).
-- **Изоляция**: Для каждого пользователя при регистрации создается собственная БД SQLite.
-- **FastAPI Backend**: Быстрый, современный и асинхронный сервер.
-
-## 📄 Лицензия
-
-Этот проект распространяется под лицензией MIT. Подробности см. в файле `LICENSE`.
+[MIT license](LICENSE) · [Yury Mikhno](https://github.com/Duneholy)
